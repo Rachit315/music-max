@@ -15,7 +15,6 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Getting the app ---------- */
 
-const APK = import.meta.env.VITE_APK_URL || './MusicMax.apk';
 const android = /android/i.test(navigator.userAgent);
 const handheld = android || /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /mac/i.test(navigator.platform));
 const dialog = $('#get');
@@ -38,7 +37,6 @@ async function openDialog(event) {
   $('#qr svg').setAttribute('aria-label', `QR code for ${url}`);
 }
 
-$$('a[href="./MusicMax.apk"]').forEach((link) => { link.href = APK; });
 for (const link of $$('[data-get]')) {
   if (android) {
     link.setAttribute('download', 'MusicMax.apk');
