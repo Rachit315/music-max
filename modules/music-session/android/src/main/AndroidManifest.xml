@@ -1,0 +1,38 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <!-- Lets the player open from the background when the screen turns off. -->
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+  <queries>
+    <package android:name="com.apple.android.music" />
+    <package android:name="com.spotify.music" />
+    <package android:name="com.spotify.lite" />
+  </queries>
+
+  <application>
+    <service
+      android:name=".MusicListenerService"
+      android:exported="true"
+      android:label="Music Max"
+      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter>
+        <action android:name="android.service.notification.NotificationListenerService" />
+      </intent-filter>
+      <!-- Silent and ongoing notifications are never shown, so they are not requested. -->
+      <meta-data
+        android:name="android.service.notification.default_filter_types"
+        android:value="conversations|alerting" />
+    </service>
+
+    <activity
+      android:name=".LockActivity"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:launchMode="singleInstance"
+      android:screenOrientation="portrait"
+      android:showWhenLocked="true"
+      android:taskAffinity=""
+      android:theme="@style/MusicMaxLockTheme"
+      tools:targetApi="27" />
+  </application>
+</manifest>

@@ -1,0 +1,27 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.musicmax.session'
+version = '1.0.0'
+
+android {
+  namespace "com.musicmax.session"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+  lint {
+    // A call the oldest supported phones do not have must never reach a release.
+    abortOnError true
+    fatal "NewApi", "MissingPermission", "UnspecifiedRegisterReceiverFlag"
+    disable "UseKtx", "ViewConstructor"
+  }
+}
+
+dependencies {
+  // LockActivity is a React Native activity. The version comes from the app's React Native.
+  implementation 'com.facebook.react:react-android'
+  implementation 'androidx.media3:media3-session:1.11.2'
+}

@@ -39,3 +39,10 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# local native modules
+modules/*/android/build/
+
+# release key: never commit
+android-key/
+release/
