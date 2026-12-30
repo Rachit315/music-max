@@ -14,7 +14,7 @@ if ($code) { exit $code }
 New-Item -ItemType Directory -Force release | Out-Null
 Copy-Item android\app\build\outputs\bundle\release\app-release.aab "release\MusicMax-$version.aab" -Force
 Copy-Item android\app\build\outputs\apk\release\app-release.apk "release\MusicMax-$version.apk" -Force
-# The website hands out this copy.
-Copy-Item "release\MusicMax-$version.apk" site\public\MusicMax.apk -Force
-if (-not (Test-Path android-key\key.properties)) { Write-Warning 'Signed with the shared test key. Stores will reject this: run scripts\create-key.ps1 first.' }
+# The website hands out this copy. Anyone can sign with the shared test key, so such a build never goes there.
+if (Test-Path android-key\key.properties) { Copy-Item "release\MusicMax-$version.apk" site\public\MusicMax.apk -Force }
+else { Write-Warning 'Signed with the shared test key, so the website copy was not changed. Run scripts\create-key.ps1 first.' }
 Get-ChildItem release | Format-Table Name, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } }

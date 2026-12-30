@@ -23,6 +23,12 @@ npm run release
 3. Fill in the listing from `store/listing.md` and the forms from `store/play-console-answers.md`.
 4. Upload the `.aab` to a closed test first. New personal accounts must run one before going public.
 
+## If Play Protect blocks the download
+
+In some countries Google blocks any app from a browser, chat or file manager that declares notification
+access. Music Max cannot work without it. Publishing on Google Play is the lasting fix. For the website
+copy, file the appeal in `store/play-protect-appeal.md`.
+
 ## For each update
 
 Raise `version` and `android.versionCode` in `app.json`, then build again.
