@@ -73,7 +73,7 @@ export function CassetteMode({ music, look, width, height, preview, openSheet }:
     <View style={[StyleSheet.absoluteFill, { backgroundColor: PAPER[look.tapePaper] ?? PAPER.cream }]}>
       <Room color={mix(tint, '#141a3c', 0.22)} lit={lit} />
       <View style={{ paddingTop: height * 0.052 }}>
-        <Header clock24={look.clock24} lit={light} />
+        <Header clock24={look.clock24} lit={light} queued={music.queue.length > 1} />
       </View>
       <View style={{ marginTop: height * 0.034 }}>
         <Shelf
@@ -173,7 +173,7 @@ function Room({ color, lit }: { color: string; lit: boolean }) {
   );
 }
 
-function Header({ clock24, lit }: { clock24: boolean; lit: boolean }) {
+function Header({ clock24, lit, queued }: { clock24: boolean; lit: boolean; queued: boolean }) {
   const now = new Date(useNow(5000));
   const ink = lit ? '#f1e6b8' : '#2b2622';
   const soft = lit ? 'rgba(241,230,184,0.72)' : '#6f675d';
@@ -186,7 +186,7 @@ function Header({ clock24, lit }: { clock24: boolean; lit: boolean }) {
         </Text>
       </View>
       <Text style={[styles.heading, { color: ink }]}>TRACKS</Text>
-      <Text style={[styles.subheading, { color: soft }]}>Songs in your queue</Text>
+      <Text style={[styles.subheading, { color: soft }]}>{queued ? 'Songs in your queue' : 'In the deck now'}</Text>
     </View>
   );
 }

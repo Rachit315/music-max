@@ -91,7 +91,7 @@ function Access({ setup, spotify }: { setup: SetupState; spotify: boolean }) {
       </Text>
       <Text style={styles.lead}>{spotify ? 'You turn these on yourself. Here is what each one does.' : 'Android asks you to turn this on yourself.'}</Text>
       <Permission
-        body="Lets the player open by itself over your lock screen when the screen turns off and music is playing."
+        body="Lets the player open by itself over your lock screen when the screen turns off and music is playing. If Android shows a list of apps, choose Music Max."
         done={setup.overlayAccess}
         onPress={() => MusicSession.openOverlayAccess()}
         title="Display over other apps"

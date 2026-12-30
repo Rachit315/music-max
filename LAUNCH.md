@@ -30,7 +30,7 @@ Raise `version` and `android.versionCode` in `app.json`, then build again.
 ## Check on a phone before each release
 
 - Fresh install: setup opens, both switches work, the player opens on the lock screen.
-- In each music app: play, pause, next, previous. In Apple Music: drag to seek, pick from the queue.
+- In each music app: play, pause, next, previous. Seeking and the queue are hidden: Apple Music and Spotify do not allow them without notification access.
 - Install from the website in Chrome: Play Protect must not block it.
 - Swap between two music apps while one is playing.
 - All three designs, each option, and a restart of the phone.

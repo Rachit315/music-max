@@ -10,13 +10,12 @@ Lock your phone while music plays, and Music Max turns your lock screen into a p
 
 THREE DESIGNS
 • Album: full-screen artwork, liquid glass controls, and a wave of colour with every song change.
-• Disc: a disc that spins as you listen, with your queue waiting in the tray.
+• Disc: a disc that spins as you listen.
 • Cassette: a tape deck with keys that click and a room that takes on the colours of your music.
 
 EVERY CONTROL
 • Play, pause and skip.
-• Drag to any second of the song, with Apple Music.
-• Pick a song from the queue, when your music app shares it.
+• See the song, its cover and the time left.
 
 MAKE IT YOURS
 Clocks, wave colours, glass, disc finishes, player colours, tape colours, sounds and more.

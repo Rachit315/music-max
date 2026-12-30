@@ -287,6 +287,7 @@ function Tray({ queue, finish, width }: TrayProps) {
 
   return (
     <View style={styles.trayArea}>
+      {/* Finding a song by letter needs more than one. The space stays, so nothing jumps. */}
       <View
         accessibilityLabel="Find a queued song by letter"
         onLayout={(event) => setStrip(event.nativeEvent.layout.width)}
@@ -294,7 +295,8 @@ function Tray({ queue, finish, width }: TrayProps) {
         onResponderGrant={seekLetter}
         onResponderMove={seekLetter}
         onStartShouldSetResponder={() => true}
-        style={styles.letters}>
+        pointerEvents={queue.length > 1 ? 'auto' : 'none'}
+        style={[styles.letters, queue.length < 2 && styles.hidden]}>
         {LETTERS.map((name, index) => (
           <View key={name} pointerEvents="none" style={styles.letterSlot}>
             <Text style={[styles.letter, { color: index === letter ? theme.soft : theme.faint }]}>{name}</Text>
@@ -438,6 +440,7 @@ const styles = StyleSheet.create({
   keyIcon: { width: 23, height: 23 },
   divider: { width: 2, backgroundColor: '#262628' },
   trayArea: { alignSelf: 'stretch', paddingHorizontal: 16 },
+  hidden: { opacity: 0 },
   letters: { flexDirection: 'row', height: 30, marginHorizontal: 12, alignItems: 'center' },
   letterSlot: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 20 },
   letter: { color: '#5d5d62', fontSize: 11, fontWeight: '600' },

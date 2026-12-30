@@ -13,7 +13,7 @@ export const privacy = {
     },
     {
       heading: 'What it reads',
-      body: 'The current song, artist, album, cover and position, as Spotify and Apple Music share them, and the queue from Apple Music. It has no access to your notifications or messages.',
+      body: 'The current song, artist, album, cover and position, as Spotify and Apple Music share them. If a music app shares its queue, that too. It has no access to your notifications or messages.',
     },
     {
       heading: 'What it stores',
