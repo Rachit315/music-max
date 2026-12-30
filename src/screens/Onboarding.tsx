@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import MusicSession, { GlyphView, type PlayerInfo, type SetupState } from '../../modules/music-session';
@@ -79,8 +79,13 @@ function Welcome() {
 
 function Access({ setup, spotify }: { setup: SetupState; spotify: boolean }) {
   const [help, setHelp] = useState(false);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    // The help opens below the fold on most phones, so bring its button into view.
+    <ScrollView
+      contentContainerStyle={styles.content}
+      onContentSizeChange={() => help && scroll.current?.scrollToEnd()}
+      ref={scroll}>
       <Text accessibilityRole="header" style={styles.heading}>
         {spotify ? 'Two switches to turn on' : 'One switch to turn on'}
       </Text>
