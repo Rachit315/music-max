@@ -43,7 +43,7 @@ const onOff = [
 
 export const modes: { value: Mode; label: string; about: string }[] = [
   { value: 'album', label: 'Album', about: 'Full-screen artwork, liquid glass, and a wave with every song.' },
-  { value: 'disc', label: 'Disc', about: 'A disc that spins as you listen, with your queue in the tray.' },
+  { value: 'disc', label: 'Disc', about: 'A disc that spins as you listen, with the cover beside it.' },
   { value: 'cassette', label: 'Cassette', about: 'A tape deck with real keys, in the colours of your music.' },
 ];
 
