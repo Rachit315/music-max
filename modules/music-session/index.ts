@@ -42,6 +42,8 @@ export type SetupState = {
   /** Spotify has "Device Broadcast Status" on, as far as the phone can tell. */
   spotifySharing: boolean;
   overlayAccess: boolean;
+  /** Android probably locks that switch, because the app was installed from a file. */
+  overlayLocked: boolean;
   enabled: boolean;
 };
 

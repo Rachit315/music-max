@@ -77,7 +77,7 @@ export function Settings({ setup, players, refresh, go, onBack }: Props) {
           <LinkRow
             detail="Opens the player over your lock screen"
             last
-            onPress={() => MusicSession.openOverlayAccess()}
+            onPress={() => (setup.overlayAccess ? MusicSession.openOverlayAccess() : go('setup'))}
             title="Display over other apps"
             {...status(setup.overlayAccess)}
           />

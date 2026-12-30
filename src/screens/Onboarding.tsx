@@ -1,4 +1,4 @@
-import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import MusicSession, { GlyphView, type PlayerInfo, type SetupState } from '../../modules/music-session';
@@ -78,57 +78,89 @@ function Welcome() {
 }
 
 function Access({ setup, spotify }: { setup: SetupState; spotify: boolean }) {
-  const [help, setHelp] = useState(false);
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [greyed, setGreyed] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
+  const locked = !setup.overlayAccess && (setup.overlayLocked || greyed);
+  const first = locked ? 2 : 1;
   return (
-    // The help opens below the fold on most phones, so bring its button into view.
-    <ScrollView
-      contentContainerStyle={styles.content}
-      onContentSizeChange={() => help && scroll.current?.scrollToEnd()}
-      ref={scroll}>
+    <ScrollView contentContainerStyle={styles.content}>
       <Text accessibilityRole="header" style={styles.heading}>
-        {spotify ? 'Two switches to turn on' : 'One switch to turn on'}
+        Turn it on, step by step
       </Text>
-      <Text style={styles.lead}>{spotify ? 'You turn these on yourself. Here is what each one does.' : 'Android asks you to turn this on yourself.'}</Text>
-      <Permission
-        body="Lets the player open by itself over your lock screen when the screen turns off and music is playing. If Android shows a list of apps, choose Music Max."
+      {locked ? (
+        <Step
+          action="Open App info"
+          body="Android locks the next switch for apps downloaded from a website. You unlock it once."
+          number={1}
+          onPress={() => {
+            setUnlocking(true);
+            MusicSession.openAppInfo();
+          }}
+          quiet={unlocking}
+          steps={[
+            'Tap “Open App info” below.',
+            'Tap the three dots in the top corner.',
+            'Tap “Allow restricted settings” and confirm with your PIN or fingerprint.',
+            'Come back here.',
+          ]}
+          tip="No three dots? Try the switch in step 2 once, even though it is grey. Then come back to this step."
+          title="Unlock the switch">
+          <DotsPicture />
+        </Step>
+      ) : null}
+      <Step
+        action="Open settings"
+        body="Lets the player open over your lock screen when the screen turns off and music is playing."
         done={setup.overlayAccess}
+        number={first}
         onPress={() => MusicSession.openOverlayAccess()}
+        quiet={locked && !unlocking}
+        steps={['Tap “Open settings” below.', 'Choose Music Max in the list.', 'Turn on the switch, then come back here.']}
+        tip={locked ? 'Is the switch grey? Finish step 1 first.' : undefined}
         title="Display over other apps"
       />
-      {spotify ? (
-        <Permission
-          action="Open Spotify"
-          body="Lets Spotify tell Music Max which song is playing. In Spotify’s settings, turn on “Device Broadcast Status”. Then play a song and come back."
-          done={setup.spotifySharing}
-          onPress={() => MusicSession.openPlayer('spotify')}
-          title="Spotify’s song details"
-        />
-      ) : null}
-      {setup.overlayAccess ? null : help ? (
-        <View style={styles.help}>
-          <Text style={styles.helpText}>
-            Android can block “Display over other apps” for apps installed outside a store. To allow it, open App info, tap the three
-            dots in the corner, choose “Allow restricted settings”, then come back and try again.
-          </Text>
-          <Button label="Open App info" onPress={() => MusicSession.openAppInfo()} quiet />
-        </View>
-      ) : (
-        <Text accessibilityRole="button" onPress={() => setHelp(true)} style={styles.link}>
+      {setup.overlayAccess || locked ? null : (
+        <Text accessibilityRole="button" onPress={() => setGreyed(true)} style={styles.link}>
           The switch is greyed out
         </Text>
       )}
+      {spotify ? (
+        <Step
+          action="Open Spotify"
+          body="Lets Spotify tell Music Max which song is playing."
+          done={setup.spotifySharing}
+          number={first + 1}
+          onPress={() => MusicSession.openPlayer('spotify')}
+          quiet={!setup.overlayAccess}
+          steps={['Tap “Open Spotify” below, then open its settings.', 'Turn on “Device Broadcast Status”.', 'Play a song, then come back here.']}
+          title="Spotify’s song details"
+        />
+      ) : null}
     </ScrollView>
   );
 }
 
-type PermissionProps = { title: string; body: string; action?: string; done: boolean; onPress: () => void };
+type StepProps = {
+  number: number;
+  title: string;
+  body: string;
+  steps: string[];
+  tip?: string;
+  action: string;
+  done?: boolean;
+  /** Not the thing to do next. */
+  quiet?: boolean;
+  onPress: () => void;
+  children?: ReactNode;
+};
 
-function Permission({ title, body, action = 'Open settings', done, onPress }: PermissionProps) {
+function Step({ number, title, body, steps, tip, action, done, quiet, onPress, children }: StepProps) {
   return (
     <View style={styles.permission}>
       <View style={styles.permissionTop}>
-        <Text style={styles.permissionTitle}>{title}</Text>
+        <Text style={styles.permissionTitle}>
+          {number}. {title}
+        </Text>
         {done ? (
           <View style={styles.done}>
             <GlyphView name="check" style={styles.check} tint={color.good} />
@@ -137,7 +169,39 @@ function Permission({ title, body, action = 'Open settings', done, onPress }: Pe
         ) : null}
       </View>
       <Text style={styles.permissionBody}>{body}</Text>
-      {done ? null : <Button label={action} onPress={onPress} />}
+      {done ? null : (
+        <>
+          {children}
+          <View style={styles.steps}>
+            {steps.map((step, index) => (
+              <View key={step} style={styles.step}>
+                <Text style={styles.stepMark}>{String.fromCharCode(97 + index)}</Text>
+                <Text style={styles.stepText}>{step}</Text>
+              </View>
+            ))}
+          </View>
+          {tip ? <Text style={styles.tip}>{tip}</Text> : null}
+          <Button label={action} onPress={onPress} quiet={quiet} />
+        </>
+      )}
+    </View>
+  );
+}
+
+/** The top of Android's App info page, with the three dots ringed. */
+function DotsPicture() {
+  return (
+    <View
+      accessibilityLabel="The three dots are in the top right corner of the App info page"
+      accessibilityRole="image"
+      accessible
+      style={styles.picture}>
+      <Text style={styles.pictureTitle}>App info</Text>
+      <View style={styles.ring}>
+        {[0, 1, 2].map((dot) => (
+          <View key={dot} style={styles.ringDot} />
+        ))}
+      </View>
     </View>
   );
 }
@@ -184,13 +248,20 @@ const styles = StyleSheet.create({
   heading: { color: color.ink, fontFamily: 'Tanker', fontSize: 38, lineHeight: 44, textAlign: 'center' },
   permission: { gap: 14, padding: 20, borderRadius: 22, backgroundColor: color.card },
   permissionTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  permissionTitle: { color: color.ink, fontSize: 18, fontWeight: '700' },
+  permissionTitle: { flexShrink: 1, color: color.ink, fontSize: 18, fontWeight: '700' },
   permissionBody: { color: color.soft, fontSize: 15, lineHeight: 22 },
   done: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   check: { width: 18, height: 18 },
   doneText: { color: color.good, fontSize: 15, fontWeight: '700' },
-  help: { gap: 14, paddingHorizontal: 4 },
-  helpText: { color: color.soft, fontSize: 14.5, lineHeight: 21 },
+  steps: { gap: 10 },
+  step: { flexDirection: 'row', gap: 12 },
+  stepMark: { width: 24, height: 24, borderRadius: 12, overflow: 'hidden', backgroundColor: color.raised, color: color.ink, fontSize: 13, fontWeight: '700', lineHeight: 24, textAlign: 'center' },
+  stepText: { flex: 1, color: color.ink, fontSize: 15.5, lineHeight: 23 },
+  tip: { color: color.soft, fontSize: 14, lineHeight: 20 },
+  picture: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 60, paddingLeft: 18, paddingRight: 10, borderRadius: 14, backgroundColor: color.base },
+  pictureTitle: { color: color.soft, fontSize: 16 },
+  ring: { width: 42, height: 42, borderRadius: 21, borderWidth: 2, borderColor: '#c3b1ff', alignItems: 'center', justifyContent: 'center', gap: 3 },
+  ringDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: color.ink },
   link: { color: '#c3b1ff', fontSize: 15, fontWeight: '600', textAlign: 'center', paddingVertical: 12 },
   footer: { gap: 18, paddingHorizontal: 24, paddingTop: 12, paddingBottom: 44 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 7 },

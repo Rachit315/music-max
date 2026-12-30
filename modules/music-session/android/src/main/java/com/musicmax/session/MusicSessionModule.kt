@@ -3,8 +3,10 @@ package com.musicmax.session
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -60,6 +62,7 @@ class MusicSessionModule : Module() {
       mapOf(
         "spotifySharing" to SpotifyBroadcasts.isSharing(context),
         "overlayAccess" to Settings.canDrawOverlays(context),
+        "overlayLocked" to (!Settings.canDrawOverlays(context) && cameFromFile()),
         "enabled" to LockSettings.isEnabled(context)
       )
     }
@@ -85,7 +88,7 @@ class MusicSessionModule : Module() {
       Player.entries.firstOrNull { it.id == id }
         ?.installedPackage(context)
         ?.let { context.packageManager.getLaunchIntentForPackage(it) }
-        ?.let { openSettings(it) }
+        ?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
     AsyncFunction("getDemo") {
@@ -164,9 +167,21 @@ class MusicSessionModule : Module() {
     main.post(action)
   }
 
+  /**
+   * From Android 15, "Display over other apps" starts out locked for an app installed from a
+   * downloaded file. Android does not tell the app whether the user has unlocked it since.
+   */
+  private fun cameFromFile(): Boolean {
+    if (Build.VERSION.SDK_INT < 35) return false
+    val source = context.packageManager.getInstallSourceInfo(context.packageName).packageSource
+    return source == PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE ||
+      source == PackageInstaller.PACKAGE_SOURCE_LOCAL_FILE
+  }
+
   private fun openSettings(intent: Intent) {
     try {
-      context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      // Without clearing, a settings page left open earlier would come back in place of this one.
+      context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
     } catch (e: ActivityNotFoundException) {
       // Some phones leave a settings page out. The app's own page always exists.
       Log.w("MusicMax", "Settings page is missing", e)
