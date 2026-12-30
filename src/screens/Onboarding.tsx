@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import MusicSession, { GlyphView, type SetupState } from '../../modules/music-session';
+import MusicSession, { GlyphView, type PlayerInfo, type SetupState } from '../../modules/music-session';
 import { ModeCards } from '../Customize';
 import { useDemo } from '../demo';
 import { type Mode, modes, setLook, useLook } from '../look';
@@ -11,11 +11,14 @@ import { Button, color, Logo } from '../ui';
 const order: Mode[] = ['album', 'disc', 'cassette'];
 
 /** Three steps: what it is, what it needs and why, and which design to start with. */
-export function Onboarding({ setup, onDone }: { setup: SetupState; onDone: () => void }) {
+type Props = { setup: SetupState; players: PlayerInfo[]; onDone: () => void };
+
+export function Onboarding({ setup, players, onDone }: Props) {
   const look = useLook();
   // Someone coming back to finish needs the switches, not the introduction again.
   const [step, setStep] = useState(look.onboarded ? 1 : 0);
-  const ready = setup.notificationAccess && setup.overlayAccess;
+  const spotify = players.some((player) => player.id === 'spotify' && player.installed && player.enabled);
+  const ready = setup.overlayAccess && (!spotify || setup.spotifySharing);
 
   useEffect(() => {
     if (!step) return;
@@ -28,7 +31,7 @@ export function Onboarding({ setup, onDone }: { setup: SetupState; onDone: () =>
 
   return (
     <View style={styles.screen}>
-      {step === 0 ? <Welcome /> : step === 1 ? <Access setup={setup} /> : <Choose />}
+      {step === 0 ? <Welcome /> : step === 1 ? <Access setup={setup} spotify={spotify} /> : <Choose />}
       <View style={styles.footer}>
         <View accessibilityLabel={`Step ${step + 1} of 3`} style={styles.dots}>
           {[0, 1, 2].map((dot) => (
@@ -74,30 +77,33 @@ function Welcome() {
   );
 }
 
-function Access({ setup }: { setup: SetupState }) {
+function Access({ setup, spotify }: { setup: SetupState; spotify: boolean }) {
   const [help, setHelp] = useState(false);
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <Text accessibilityRole="header" style={styles.heading}>
-        Two switches to turn on
+        {spotify ? 'Two switches to turn on' : 'One switch to turn on'}
       </Text>
-      <Text style={styles.lead}>Android asks you to turn these on yourself. Here is what each one does.</Text>
-      <Permission
-        body="Shows the song that is playing, its cover and controls, and small icons for apps with notifications waiting. This access would also let an app read notification text. Music Max never reads, stores or sends it."
-        done={setup.notificationAccess}
-        onPress={() => MusicSession.openNotificationAccess()}
-        title="Notification access"
-      />
+      <Text style={styles.lead}>{spotify ? 'You turn these on yourself. Here is what each one does.' : 'Android asks you to turn this on yourself.'}</Text>
       <Permission
         body="Lets the player open by itself over your lock screen when the screen turns off and music is playing."
         done={setup.overlayAccess}
         onPress={() => MusicSession.openOverlayAccess()}
         title="Display over other apps"
       />
-      {setup.notificationAccess ? null : help ? (
+      {spotify ? (
+        <Permission
+          action="Open Spotify"
+          body="Lets Spotify tell Music Max which song is playing. In Spotify’s settings, turn on “Device Broadcast Status”. Then play a song and come back."
+          done={setup.spotifySharing}
+          onPress={() => MusicSession.openPlayer('spotify')}
+          title="Spotify’s song details"
+        />
+      ) : null}
+      {setup.overlayAccess ? null : help ? (
         <View style={styles.help}>
           <Text style={styles.helpText}>
-            Android blocks this switch for apps installed outside a store. To allow it, open App info, tap the three
+            Android can block “Display over other apps” for apps installed outside a store. To allow it, open App info, tap the three
             dots in the corner, choose “Allow restricted settings”, then come back and try again.
           </Text>
           <Button label="Open App info" onPress={() => MusicSession.openAppInfo()} quiet />
@@ -111,9 +117,9 @@ function Access({ setup }: { setup: SetupState }) {
   );
 }
 
-type PermissionProps = { title: string; body: string; done: boolean; onPress: () => void };
+type PermissionProps = { title: string; body: string; action?: string; done: boolean; onPress: () => void };
 
-function Permission({ title, body, done, onPress }: PermissionProps) {
+function Permission({ title, body, action = 'Open settings', done, onPress }: PermissionProps) {
   return (
     <View style={styles.permission}>
       <View style={styles.permissionTop}>
@@ -126,7 +132,7 @@ function Permission({ title, body, done, onPress }: PermissionProps) {
         ) : null}
       </View>
       <Text style={styles.permissionBody}>{body}</Text>
-      {done ? null : <Button label="Open settings" onPress={onPress} />}
+      {done ? null : <Button label={action} onPress={onPress} />}
     </View>
   );
 }

@@ -54,6 +54,7 @@ export default function App() {
             refresh();
             setStack(['home']);
           }}
+          players={state.players}
           setup={state.setup}
         />
       ) : route === 'design' ? (

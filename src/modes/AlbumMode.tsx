@@ -3,7 +3,6 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
 import MusicSession, { GlyphView, StageView, type GlyphName } from '../../modules/music-session';
 import { Press } from '../Press';
-import { Notices } from '../Notices';
 import { ScrubLabel, useScrub } from '../Scrub';
 import { formatTime, type Music, trackKey, useNow } from '../useMusic';
 import type { ModeProps } from './types';
@@ -64,9 +63,6 @@ export function AlbumMode({ music, look, width, height, openSheet }: ModeProps) 
         pointerEvents="box-none"
         style={[styles.frame, { height: height / unit, transform: [{ scale: unit }] }]}>
         {look.albumDate ? <DateLine top={34 + shift * 0.6} /> : null}
-        {look.notices ? (
-          <Notices align="center" count={music.notices} style={[styles.notices, { top: 580 + shift }]} tint="#ffffff" />
-        ) : null}
         <View style={[styles.panel, { top: PANEL.y + shift }]}>
           <SongText hushed={scrubbing} music={music} />
           <Equalizer playing={music.playing} />
@@ -236,7 +232,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
-  notices: { position: 'absolute', left: 60, right: 60 },
   panel: { position: 'absolute', left: PANEL.x, width: PANEL.width, height: PANEL.height },
   song: { position: 'absolute', left: 56, right: 56, top: 12, alignItems: 'center' },
   title: { color: '#fff', fontSize: 17, lineHeight: 22, fontWeight: '600' },

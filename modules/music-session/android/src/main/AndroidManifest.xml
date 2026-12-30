@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
   <!-- Lets the player open from the background when the screen turns off. -->
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <!-- Keeps listening for songs while the phone is locked, and after a restart. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
   <queries>
     <package android:name="com.apple.android.music" />
@@ -10,18 +14,22 @@
 
   <application>
     <service
-      android:name=".MusicListenerService"
-      android:exported="true"
-      android:label="Music Max"
-      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-      <intent-filter>
-        <action android:name="android.service.notification.NotificationListenerService" />
-      </intent-filter>
-      <!-- Silent and ongoing notifications are never shown, so they are not requested. -->
-      <meta-data
-        android:name="android.service.notification.default_filter_types"
-        android:value="conversations|alerting" />
+      android:name=".MusicService"
+      android:exported="false"
+      android:foregroundServiceType="specialUse">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Shows a lock screen player for the song playing in the user's music app" />
     </service>
+
+    <receiver
+      android:name=".StartReceiver"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
 
     <activity
       android:name=".LockActivity"

@@ -1,7 +1,6 @@
 package com.musicmax.session
 
 import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -56,8 +55,10 @@ class MusicSessionModule : Module() {
     }
 
     Function("getSetup") {
+      // Read each time the app comes forward, which is when a switch may have changed.
+      onMain { MusicService.sync(context) }
       mapOf(
-        "notificationAccess" to hasNotificationAccess(),
+        "spotifySharing" to SpotifyBroadcasts.isSharing(context),
         "overlayAccess" to Settings.canDrawOverlays(context),
         "enabled" to LockSettings.isEnabled(context)
       )
@@ -77,7 +78,7 @@ class MusicSessionModule : Module() {
 
     Function("setPlayerEnabled") { id: String, enabled: Boolean ->
       LockSettings.setPlayerEnabled(context, id, enabled)
-      onMain { MusicListenerService.refresh() }
+      onMain { MusicService.sync(context) }
     }
 
     Function("openPlayer") { id: String ->
@@ -101,10 +102,9 @@ class MusicSessionModule : Module() {
       )
     }
 
-    Function("setEnabled") { enabled: Boolean -> LockSettings.setEnabled(context, enabled) }
-
-    Function("openNotificationAccess") {
-      openSettings(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+    Function("setEnabled") { enabled: Boolean ->
+      LockSettings.setEnabled(context, enabled)
+      onMain { MusicService.sync(context) }
     }
 
     Function("openOverlayAccess") {
@@ -115,7 +115,6 @@ class MusicSessionModule : Module() {
 
     Function("openLockScreen") { onMain { LockActivity.open(context) } }
     Function("unlock") { LockActivity.unlockCurrent() }
-    Function("peek") { LockActivity.peek() }
 
     View(StageView::class) {
       Name("Stage")
@@ -154,13 +153,6 @@ class MusicSessionModule : Module() {
       Prop("spinning") { view: CassetteView, value: Boolean -> view.spinning = value }
     }
 
-    View(NoticeView::class) {
-      Name("Notices")
-      Prop("tint") { view: NoticeView, value: String -> view.tint = Color.parseColor(value) }
-      Prop("align") { view: NoticeView, value: String -> view.align = value }
-      Prop("max") { view: NoticeView, value: Int -> view.max = value }
-    }
-
     View(GlyphView::class) {
       Name("Glyph")
       Prop("name") { view: GlyphView, value: String -> view.name = value }
@@ -183,11 +175,5 @@ class MusicSessionModule : Module() {
           .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       )
     }
-  }
-
-  private fun hasNotificationAccess(): Boolean {
-    val enabled = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")
-    val own = ComponentName(context, MusicListenerService::class.java)
-    return enabled.orEmpty().split(":").any { ComponentName.unflattenFromString(it) == own }
   }
 }

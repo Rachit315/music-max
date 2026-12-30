@@ -8,6 +8,7 @@ import android.net.Uri
 import android.util.LruCache
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.net.URL
 import java.util.concurrent.Executors
@@ -17,7 +18,7 @@ import kotlin.math.min
 
 /** Saves, loads and measures album artwork. Everything here runs off the main thread. */
 object Artwork {
-  private const val MAX_SIZE = 900
+  const val MAX_SIZE = 900
   private const val THUMB_SIZE = 200
   private const val KEPT_FILES = 48
   private const val MAX_BYTES = 10 * 1024 * 1024
@@ -62,23 +63,37 @@ object Artwork {
    * Reads artwork a queue entry points to. The address comes from another app, so only web images
    * over HTTPS and shared content are followed, never this app's own files, and only up to a limit.
    */
-  fun read(context: Context, uri: Uri): Bitmap? {
+  fun read(context: Context, uri: Uri, size: Int = THUMB_SIZE): Bitmap? {
     val bytes = when (uri.scheme) {
-      "https" -> URL(uri.toString()).openConnection().run {
-        connectTimeout = 5000
-        readTimeout = 8000
-        getInputStream().use(::readLimited)
-      }
+      "https" -> fetch(uri.toString())
       "content" -> {
         if (uri.authority.orEmpty().substringAfterLast('@').startsWith(context.packageName)) return null
         context.contentResolver.openInputStream(uri)?.use(::readLimited)
       }
       else -> null
-    } ?: return null
+    }
+    return decode(bytes, size)
+  }
+
+  /** Downloads over HTTPS, or gives null when that fails. */
+  fun fetch(address: String): ByteArray? = try {
+    if (!address.startsWith("https://")) null
+    else URL(address).openConnection().run {
+      connectTimeout = 5000
+      readTimeout = 8000
+      getInputStream().use(::readLimited)
+    }
+  } catch (_: IOException) {
+    null
+  }
+
+  /** Shrinks while decoding, to no less than `size` on the short side. */
+  fun decode(bytes: ByteArray?, size: Int = MAX_SIZE): Bitmap? {
+    if (bytes == null) return null
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
     var sample = 1
-    while (min(bounds.outWidth, bounds.outHeight) / (sample * 2) >= THUMB_SIZE) sample *= 2
+    while (min(bounds.outWidth, bounds.outHeight) / (sample * 2) >= size) sample *= 2
     return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
   }
 

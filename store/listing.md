@@ -15,9 +15,8 @@ THREE DESIGNS
 
 EVERY CONTROL
 • Play, pause and skip.
-• Drag to any second of the song.
+• Drag to any second of the song, with Apple Music.
 • Pick a song from the queue, when your music app shares it.
-• See which apps have notifications waiting. Tap to open your normal lock screen.
 
 MAKE IT YOURS
 Clocks, wave colours, glass, disc finishes, player colours, tape colours, sounds and more.

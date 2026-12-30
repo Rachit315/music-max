@@ -1,5 +1,18 @@
 # Security and permissions review
 
+## Changed in 1.0.1, 30 December 2026
+
+Notification access was removed, so Play Protect has no sensitive access to object to. The sections below
+describe 1.0.0 where they mention `Notices.kt` or `MusicListenerService.kt`, which no longer exist.
+
+- **Songs** now come from Spotify's public "Device Broadcast Status" announcements and a direct Media3
+  connection to Apple Music.
+- **Known and accepted:** Spotify's announcements carry no proof of sender. Another app could show a false
+  song title, but gains no access. Covers are downloaded only from Spotify's own servers.
+- **Added permissions:** `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` and `RECEIVE_BOOT_COMPLETED`,
+  to keep listening while locked and after a restart.
+- **Network:** the ID of a Spotify song is sent to Spotify to find its cover.
+
 23 December 2026, version 1.0.0. Checked against Google's [Android skills](https://github.com/android/skills)
 (commit 8e780ad): `android-permissions-security`, `android-intent-security`, `play-policy-insights` and
 `anr-audit-and-fix`, plus Android Lint.
@@ -23,16 +36,16 @@
 
 | Permission | Reason |
 |---|---|
-| Notification access | Android's only way to follow another app's music session. Also provides the icons |
+| Foreground service, start after restart | Listens for songs while the phone is locked |
 | Display over other apps | Opens the player when the screen turns off |
 | Internet | Downloads queue covers |
 
-Both sensitive switches are explained in the app before the user is sent to turn them on.
+The sensitive switch is explained in the app before the user is sent to turn it on.
 
 ## Reachable from other apps
 
 - `MainActivity`: the launcher icon. It takes no input from the intent.
-- `MusicListenerService`: only Android itself can connect (`BIND_NOTIFICATION_LISTENER_SERVICE`).
+- `SpotifyBroadcasts`: accepts song announcements while the player is switched on.
 - `ProfileInstallReceiver` (AndroidX): needs `DUMP`, which normal apps cannot hold.
 - `LockActivity`, the player, is private. It shows over the lock screen but never unlocks the phone, and
   leads only to Android's own PIN or fingerprint prompt.
@@ -63,4 +76,4 @@ matched five kinds of data, each traced by hand. None leaves the phone:
 It also listed the storage permissions, because it reads the lines that remove them as requests. They
 are not in the built app. Its lookup on Google Play and its multi-agent review stage were not used.
 
-The only network call in the app's own code is the HTTPS cover download in `Artwork.kt`.
+The only network call in the app's own code is the HTTPS cover lookup and download through `Artwork.kt`.

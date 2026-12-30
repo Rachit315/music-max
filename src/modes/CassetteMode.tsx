@@ -3,7 +3,6 @@ import { Animated, AppState, Easing, FlatList, StyleSheet, Text, View } from 're
 
 import MusicSession, { CassetteView, GlyphView, type GlyphName, type QueueItem } from '../../modules/music-session';
 import { mix, shellColor } from '../color';
-import { Notices } from '../Notices';
 import { Press } from '../Press';
 import { ScrubLabel, useScrub } from '../Scrub';
 import { useSlide } from '../useSlide';
@@ -74,7 +73,7 @@ export function CassetteMode({ music, look, width, height, preview, openSheet }:
     <View style={[StyleSheet.absoluteFill, { backgroundColor: PAPER[look.tapePaper] ?? PAPER.cream }]}>
       <Room color={mix(tint, '#141a3c', 0.22)} lit={lit} />
       <View style={{ paddingTop: height * 0.052 }}>
-        <Header clock24={look.clock24} lit={light} notices={look.notices ? music.notices : 0} />
+        <Header clock24={look.clock24} lit={light} />
       </View>
       <View style={{ marginTop: height * 0.034 }}>
         <Shelf
@@ -174,7 +173,7 @@ function Room({ color, lit }: { color: string; lit: boolean }) {
   );
 }
 
-function Header({ clock24, lit, notices }: { clock24: boolean; lit: boolean; notices: number }) {
+function Header({ clock24, lit }: { clock24: boolean; lit: boolean }) {
   const now = new Date(useNow(5000));
   const ink = lit ? '#f1e6b8' : '#2b2622';
   const soft = lit ? 'rgba(241,230,184,0.72)' : '#6f675d';
@@ -188,10 +187,6 @@ function Header({ clock24, lit, notices }: { clock24: boolean; lit: boolean; not
       </View>
       <Text style={[styles.heading, { color: ink }]}>TRACKS</Text>
       <Text style={[styles.subheading, { color: soft }]}>Songs in your queue</Text>
-      {/* Last, so the full-width heading does not take its taps. */}
-      <View style={styles.notices}>
-        <Notices align="right" count={notices} max={4} tint={lit ? '#f1e6b8' : '#4b443c'} />
-      </View>
     </View>
   );
 }
@@ -472,7 +467,6 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'baseline', gap: 12, marginBottom: 14 },
   clock: { fontFamily: 'Doto', fontSize: 30 },
   date: { fontFamily: 'CourierPrime', fontSize: 14 },
-  notices: { position: 'absolute', right: 24, top: 70, width: 150 },
   heading: { fontFamily: 'Doto', fontSize: 46, lineHeight: 50, letterSpacing: 1 },
   subheading: { fontFamily: 'CourierPrime', fontSize: 16, marginTop: 2 },
   card: { marginTop: 14, height: 90, borderRadius: 18, borderWidth: 1, paddingHorizontal: 15, paddingTop: 12, overflow: 'hidden' },

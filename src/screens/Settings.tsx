@@ -75,17 +75,22 @@ export function Settings({ setup, players, refresh, go, onBack }: Props) {
 
         <Section title="Permissions">
           <LinkRow
-            detail="Song details, controls and notification icons"
-            onPress={() => MusicSession.openNotificationAccess()}
-            title="Notification access"
-            {...status(setup.notificationAccess)}
-          />
-          <LinkRow
             detail="Opens the player over your lock screen"
             last
             onPress={() => MusicSession.openOverlayAccess()}
             title="Display over other apps"
             {...status(setup.overlayAccess)}
+          />
+        </Section>
+
+        <Section title="Spotify">
+          <LinkRow
+            detail="“Device Broadcast Status” in Spotify’s settings"
+            last
+            onPress={() => MusicSession.openPlayer('spotify')}
+            title="Song details"
+            value={setup.spotifySharing ? 'Received' : 'Turn on'}
+            valueColor={setup.spotifySharing ? color.good : color.warn}
           />
         </Section>
 

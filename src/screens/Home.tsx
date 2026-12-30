@@ -20,7 +20,7 @@ export function Home({ setup, players, go }: Props) {
   const demo = useDemo(turn);
   const music = live.active ? live : demo;
   const mode = modes.find((item) => item.value === (look.mode as Mode)) ?? modes[0];
-  const ready = setup.notificationAccess && setup.overlayAccess;
+  const ready = setup.overlayAccess;
 
   return (
     <ScrollView contentContainerStyle={styles.content} style={styles.screen}>
@@ -32,7 +32,7 @@ export function Home({ setup, players, go }: Props) {
         <IconButton label="Settings" name="settings" onPress={() => go('settings')} />
       </View>
 
-      {ready ? <Source live={live} players={players} /> : <Unfinished go={go} />}
+      {ready ? <Source live={live} players={players} sharing={setup.spotifySharing} /> : <Unfinished go={go} />}
 
       <View style={styles.hero}>
         <Pressable
@@ -59,13 +59,15 @@ function Unfinished({ go }: { go: (route: Route) => void }) {
   return (
     <View style={styles.unfinished}>
       <Text style={styles.unfinishedTitle}>Finish setting up</Text>
-      <Text style={styles.unfinishedText}>Music Max can’t show on your lock screen until its switches are on.</Text>
+      <Text style={styles.unfinishedText}>Music Max can’t show on your lock screen until “Display over other apps” is on.</Text>
       <Button label="Continue setup" onPress={() => go('setup')} />
     </View>
   );
 }
 
-function Source({ live, players }: { live: ReturnType<typeof useMusic>; players: PlayerInfo[] }) {
+type SourceProps = { live: ReturnType<typeof useMusic>; players: PlayerInfo[]; sharing: boolean };
+
+function Source({ live, players, sharing }: SourceProps) {
   const from = players.find((player) => player.id === live.player);
   if (live.active) {
     return (
@@ -78,10 +80,13 @@ function Source({ live, players }: { live: ReturnType<typeof useMusic>; players:
     );
   }
   const usable = players.filter((player) => player.installed && player.enabled);
+  const silent = !sharing && usable.some((player) => player.id === 'spotify');
   return (
     <View style={styles.sourceEmpty}>
       <Text style={styles.sourceHint}>
-        {usable.length
+        {silent
+          ? 'For Spotify, turn on “Device Broadcast Status” in its settings, then play a song.'
+          : usable.length
           ? 'Play a song, then lock your phone.'
           : 'Install Spotify or Apple Music to get started.'}
       </Text>

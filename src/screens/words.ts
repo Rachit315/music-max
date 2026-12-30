@@ -13,7 +13,7 @@ export const privacy = {
     },
     {
       heading: 'What it reads',
-      body: 'From Spotify and Apple Music: the current song, artist, album, cover, position and queue. From your notifications: only the small icon of each app that has one waiting. Titles and message text are never read, stored or sent, even though Android’s permission would allow it.',
+      body: 'The current song, artist, album, cover and position, as Spotify and Apple Music share them, and the queue from Apple Music. It has no access to your notifications or messages.',
     },
     {
       heading: 'What it stores',
@@ -21,11 +21,11 @@ export const privacy = {
     },
     {
       heading: 'When it goes online',
-      body: 'Only to download covers for songs in your queue, straight from the address your music app provides. That server sees an ordinary image request from your phone. Nothing else is sent.',
+      body: 'Only to download covers. For Spotify, it sends the song’s ID to Spotify to find its cover. For Apple Music, it uses the address the app provides. Those servers see an ordinary request from your phone. Nothing else is sent.',
     },
     {
       heading: 'Your choice',
-      body: 'You can turn off either permission in Android’s settings at any time. The player then stops appearing.',
+      body: 'You can turn off “Display over other apps” in Android’s settings, or “Show on lock screen” in Music Max, at any time. The player then stops appearing.',
     },
   ],
 };

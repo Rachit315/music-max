@@ -49,12 +49,11 @@ class LockActivity : ReactActivity() {
   override fun onStart() {
     super.onStart()
     isShowing = true
-    MusicSession.connectRemote()
+    MusicSession.wake()
   }
 
   override fun onStop() {
     isShowing = false
-    AppleRemote.release()
     super.onStop()
   }
 
@@ -79,9 +78,6 @@ class LockActivity : ReactActivity() {
   companion object {
     private var current: WeakReference<LockActivity>? = null
 
-    /** The user is looking at the phone's own lock screen, so stay away until the screen turns off. */
-    var peeking = false
-
     /** On screen now, rather than left behind another app. */
     var isShowing = false
       private set
@@ -93,16 +89,6 @@ class LockActivity : ReactActivity() {
         context.startActivity(intent)
       } catch (e: Exception) {
         Log.w("MusicMax", "Could not open the lock screen player", e)
-      }
-    }
-
-    /** Steps aside to show the phone's own lock screen, where the notifications are. */
-    fun peek() {
-      current?.get()?.let { activity ->
-        activity.runOnUiThread {
-          peeking = true
-          activity.finish()
-        }
       }
     }
 

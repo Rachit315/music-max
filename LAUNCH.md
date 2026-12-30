@@ -23,12 +23,6 @@ npm run release
 3. Fill in the listing from `store/listing.md` and the forms from `store/play-console-answers.md`.
 4. Upload the `.aab` to a closed test first. New personal accounts must run one before going public.
 
-## If Play Protect blocks the download
-
-In some countries Google blocks any app from a browser, chat or file manager that declares notification
-access. Music Max cannot work without it. Publishing on Google Play is the lasting fix. For the website
-copy, file the appeal in `store/play-protect-appeal.md`.
-
 ## For each update
 
 Raise `version` and `android.versionCode` in `app.json`, then build again.
@@ -36,6 +30,7 @@ Raise `version` and `android.versionCode` in `app.json`, then build again.
 ## Check on a phone before each release
 
 - Fresh install: setup opens, both switches work, the player opens on the lock screen.
-- In each music app: play, pause, next, previous, drag to seek, pick from the queue.
+- In each music app: play, pause, next, previous. In Apple Music: drag to seek, pick from the queue.
+- Install from the website in Chrome: Play Protect must not block it.
 - Swap between two music apps while one is playing.
 - All three designs, each option, and a restart of the phone.

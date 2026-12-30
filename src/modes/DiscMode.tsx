@@ -12,7 +12,6 @@ import {
 
 import MusicSession, { DiscView, GlyphView, type GlyphName, type QueueItem } from '../../modules/music-session';
 import { tick } from '../look';
-import { Notices } from '../Notices';
 import { Press } from '../Press';
 import { ScrubLabel, useScrub } from '../Scrub';
 import { useSlide } from '../useSlide';
@@ -53,7 +52,7 @@ export function DiscMode({ music, look, width, height, openSheet }: ModeProps) {
   return (
     <ThemeContext value={theme}>
     <View style={[StyleSheet.absoluteFill, styles.screen, { backgroundColor: theme.base }]}>
-      <StatusLine clock24={look.clock24} notices={look.notices ? music.notices : 0} openSettings={() => openSheet('options')} />
+      <StatusLine clock24={look.clock24} openSettings={() => openSheet('options')} />
       <Player finish={look.discFinish} music={music} side={side} label={look.discLabel} turn={look.discTurn} />
       <Progress music={music} />
       <View style={[styles.keys, { borderColor: theme.line, backgroundColor: theme.key }]}>
@@ -81,9 +80,9 @@ export function DiscMode({ music, look, width, height, openSheet }: ModeProps) {
   );
 }
 
-type StatusProps = { clock24: boolean; notices: number; openSettings: () => void };
+type StatusProps = { clock24: boolean; openSettings: () => void };
 
-function StatusLine({ clock24, notices, openSettings }: StatusProps) {
+function StatusLine({ clock24, openSettings }: StatusProps) {
   const theme = use(ThemeContext);
   const now = new Date(useNow(5000));
   return (
@@ -93,7 +92,6 @@ function StatusLine({ clock24, notices, openSettings }: StatusProps) {
         {now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}
       </Text>
       <View style={styles.statusEnd}>
-        <Notices align="right" count={notices} max={3} style={styles.notices} tint={theme.soft} />
         <Press label="Customize" onPress={openSettings} style={styles.modes}>
           <GlyphView name="settings" style={styles.modesIcon} tint={theme.soft} />
         </Press>
@@ -372,7 +370,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 34,
   },
   statusEnd: { position: 'absolute', right: 20, bottom: -12, flexDirection: 'row', alignItems: 'center' },
-  notices: { width: 112 },
   clock: { color: '#f4f4f6', fontSize: 22, fontWeight: '600', fontVariant: ['tabular-nums'] },
   date: { color: '#98989e', fontSize: 14 },
   player: { padding: 9, borderRadius: 24, backgroundColor: '#111113' },

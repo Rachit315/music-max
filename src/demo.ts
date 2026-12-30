@@ -55,7 +55,6 @@ export function useDemo(turn: number): Music {
       playing: true,
       position: POSITION,
       duration: DURATION,
-      notices: 0,
       readAt: startedAt,
       queue: Array.from({ length: 8 }, (_, offset) => ({
         ...at((now + offset) % songs.length),

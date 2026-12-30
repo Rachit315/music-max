@@ -36,12 +36,11 @@ export type MusicState = {
   /** Milliseconds, 0 when unknown. */
   duration: number;
   queue: QueueItem[];
-  /** How many apps have notifications waiting. */
-  notices: number;
 };
 
 export type SetupState = {
-  notificationAccess: boolean;
+  /** Spotify has "Device Broadcast Status" on, as far as the phone can tell. */
+  spotifySharing: boolean;
   overlayAccess: boolean;
   enabled: boolean;
 };
@@ -67,12 +66,9 @@ declare class MusicSessionModule extends NativeModule<MusicSessionEvents> {
   getDemo(): Promise<{ artwork: string; colors: string[] }[]>;
   getVersion(): string;
   openAppInfo(): void;
-  openNotificationAccess(): void;
   openOverlayAccess(): void;
   openLockScreen(): void;
   unlock(): void;
-  /** Shows the phone's own lock screen until the screen next turns off. */
-  peek(): void;
   getLook(): string;
   setLook(json: string): void;
   prepareSounds(): void;
@@ -133,16 +129,9 @@ export type GlyphName =
 
 export type GlyphProps = ViewProps & { name: GlyphName; tint: string };
 
-export type NoticesProps = ViewProps & {
-  tint: string;
-  align?: 'left' | 'center' | 'right';
-  max?: number;
-};
-
 export const StageView = requireNativeView<StageProps>('MusicSession', 'Stage');
 export const DiscView = requireNativeView<DiscProps>('MusicSession', 'Disc');
 export const CassetteView = requireNativeView<CassetteProps>('MusicSession', 'Cassette');
-export const NoticesView = requireNativeView<NoticesProps>('MusicSession', 'Notices');
 export const GlyphView = requireNativeView<GlyphProps>('MusicSession', 'Glyph');
 
 export default requireNativeModule<MusicSessionModule>('MusicSession');
