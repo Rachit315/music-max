@@ -235,8 +235,6 @@ function rideTheHill(world) {
 function interact(world) {
   const { pointer, pose } = world;
   const plain = (event) => !event.target.closest('a, button, summary, dialog, .copy p, .paper p');
-  let dragging = false;
-  const overBar = (spot) => spot?.design === 0 && spot.x > 60 && spot.x < 336 && spot.y > 694 && spot.y < 728;
 
   function footerPointer(event) {
     const top = $('#footer').getBoundingClientRect().top;
@@ -251,8 +249,7 @@ function interact(world) {
     pointer.x = (event.clientX / innerWidth) * 2 - 1;
     pointer.y = (event.clientY / innerHeight) * 2 - 1;
     const spot = plain(event) ? world.hit(event.clientX, event.clientY) : null;
-    if (dragging && spot) world.seek((spot.x - 72) / 252);
-    document.documentElement.style.cursor = spot && (spot.song !== undefined || spot.tape || action(spot) || overBar(spot)) ? 'pointer' : '';
+    document.documentElement.style.cursor = spot && (spot.song !== undefined || spot.tape || action(spot)) ? 'pointer' : '';
   }, { passive: true });
 
   addEventListener('pointerdown', (event) => {
@@ -262,14 +259,8 @@ function interact(world) {
     const spot = world.hit(event.clientX, event.clientY);
     if (!spot) return;
     if (spot.design === 0) world.screens.press(spot.x, spot.y, true);
-    if (overBar(spot) && event.pointerType === 'mouse') {
-      dragging = true;
-      world.seek((spot.x - 72) / 252);
-    }
   }, { passive: true });
-  addEventListener('selectstart', (event) => { if (dragging) event.preventDefault(); });
   const release = () => {
-    dragging = false;
     const press = world.screens.materials[0].uniforms.uPress.value;
     world.screens.press(press.x, press.y, false);
   };
@@ -279,10 +270,7 @@ function interact(world) {
   /** The control under a point on the phone's screen. */
   function action(spot) {
     const row = [[694, 806, 96, 162, 236], [555, 622, 40, 147, 254], [690, 756, 161, 210, 270]][spot.design];
-    if (!row || spot.y < row[0] || spot.y > row[1]) {
-      if (spot.design === 1 && spot.y > 672 && spot.y < 791) return `queue${Math.min(Math.floor((spot.x - 26) / 72), 4)}`;
-      return null;
-    }
+    if (!row || spot.y < row[0] || spot.y > row[1]) return null;
     const last = [310, 362, 325][spot.design];
     if (spot.x < row[2] || spot.x > last) return null;
     return spot.x < row[3] ? 'previous' : spot.x < row[4] ? 'toggle' : 'next';
@@ -294,12 +282,10 @@ function interact(world) {
     if (!spot) return;
     if (spot.song !== undefined) return world.play(spot.song, [201, 360]);
     if (spot.tape) { sound('change'); return world.next(); }
-    if (overBar(spot)) return world.seek((spot.x - 72) / 252);
     const wanted = action(spot);
     if (!wanted) return;
     if (spot.design === 2) sound(wanted === 'toggle' ? 'key' : 'change');
     if (wanted === 'toggle') world.screens.toggle();
-    else if (wanted.startsWith('queue')) { if (wanted !== 'queue0') world.play(world.screens.state.song + Number(wanted.at(-1))); }
     else world[wanted]([spot.x, spot.y]);
   });
 

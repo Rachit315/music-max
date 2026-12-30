@@ -200,7 +200,7 @@ export function createCassette(scale) {
   return { group, reels, setSong };
 }
 
-/** The other covers in the queue, as thin tiles around the phone. */
+/** The other covers, as thin tiles around the phone. */
 export function createTiles(covers) {
   const body = slab(1, 1, 0.045, 0.075, 0.012, 8);
   const edge = new THREE.MeshStandardMaterial({ color: '#cfccd8', metalness: 0.7, roughness: 0.3 });

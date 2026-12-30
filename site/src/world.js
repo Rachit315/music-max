@@ -5,7 +5,7 @@ import { createCassette, createDisc, createLight, createPhone, createTiles, PHON
 import { createScreens } from './screens.js';
 import hillFrag from './shaders/hill.glsl?raw';
 import worldFrag from './shaders/world.glsl?raw';
-import { DURATION, oklab, PALETTE, rgb, room, songs } from './songs.js';
+import { oklab, PALETTE, rgb, room, songs } from './songs.js';
 
 const FOV = 26;
 const VIEW = 10; // World units from the top of the page to the bottom.
@@ -276,7 +276,6 @@ export async function createWorld(canvas, { compact, still }) {
     play,
     next: (source) => play(screens.state.song + 1, source),
     previous: (source) => play(screens.state.song - 1, source),
-    seek: (fraction) => { screens.state.position = Math.min(Math.max(fraction, 0), 0.998) * DURATION; },
     entrance() {
       if (still) return;
       screens.wave();
