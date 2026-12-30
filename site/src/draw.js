@@ -99,7 +99,7 @@ export function drawTimes(c, seconds, total) {
   text(c, `−${formatTime(total - seconds)}`, 328, 14, `500 11.5px ${SANS}`, '#fff', 'right');
 }
 
-export const DISC = { x: 201, y: 269.2, r: 159.6, small: 30.5, row: 721.3, first: 62.5, step: 72 };
+export const DISC = { x: 201, y: 269.2, r: 159.6, small: 30.5, row: 721.3, first: 62.5 };
 
 export function drawDisc(c, index, playing, images) {
   const song = at(index);
@@ -155,34 +155,19 @@ export function drawDisc(c, index, playing, images) {
   glyph(c, playing ? 'pause' : 'play', 201, 588, 23, ink);
   glyph(c, 'next', 308, 588, 23, ink);
 
-  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#';
-  const first = letters.indexOf(song.title[0]);
-  for (let i = 0; i < 27; i++) {
-    text(c, letters[i], 28 + (i + 0.5) * 12.81, 662, `500 11px ${SANS}`, i === first ? soft : '#5d5d62', 'center');
-  }
-  box(c, 27 + (first + 0.5) * 12.81, 649, 2, 17, 1, '#e8e337');
-
+  // The tray holds the song that is playing. Music apps do not share their queue.
   c.save();
   c.beginPath();
-  c.roundRect(16, 672.8, 370, 118, 24);
+  c.arc(80, 740.8, 14, 0, 7);
+  c.fillStyle = '#151517';
+  c.fill();
+  c.beginPath();
+  c.arc(80, 740.8, 12, 0, 7);
   c.clip();
-  for (let i = 0; i < 5; i++) {
-    const item = at(index + i);
-    const x = 32 + 72 * i;
-    c.save();
-    c.beginPath();
-    c.arc(x + 48, 740.8, 14, 0, 7);
-    c.fillStyle = '#151517';
-    c.fill();
-    c.beginPath();
-    c.arc(x + 48, 740.8, 12, 0, 7);
-    c.clip();
-    c.drawImage(images[songs.indexOf(item)], x + 36, 728.8, 24, 24);
-    c.restore();
-    const name = item.title.length > 10 ? `${item.title.slice(0, 9)}…` : item.title;
-    text(c, name, x + 30.5, 770, `${i ? 400 : 500} 11.5px ${SANS}`, i ? '#b9b9be' : '#e8e337', 'center');
-  }
+  c.drawImage(images[songs.indexOf(song)], 68, 728.8, 24, 24);
   c.restore();
+  const name = song.title.length > 10 ? `${song.title.slice(0, 9)}…` : song.title;
+  text(c, name, DISC.first, 770, `500 11.5px ${SANS}`, '#e8e337', 'center');
   text(c, 'Swipe up to unlock', W / 2, 844, `400 13px ${SANS}`, '#8b8b90', 'center');
   glyph(c, 'modes', 360, 840, 21, soft);
 }
@@ -306,25 +291,19 @@ export function drawTape(c, index, playing) {
   const wide = c.measureText(clock()).width;
   text(c, date({ weekday: 'long', day: 'numeric', month: 'short' }).toUpperCase(), 36 + wide, 74, mono(14), soft);
   text(c, 'TRACKS', 24, 133, '46px Doto', ink, 'left', '1px');
-  text(c, 'Songs in your queue', 24, 160, mono(16), soft);
+  text(c, 'In the deck now', 24, 160, mono(16), soft);
 
-  [0, 1].forEach((offset) => {
-    const item = at(index + offset);
-    const x = 75 + offset * 271;
-    const y = offset ? 203 : 195;
-    c.save();
-    c.translate(x, y);
-    c.scale(TAPE, TAPE);
-    drawCassette(c, item.title, item.tint);
-    c.restore();
-    box(c, x, 377, 251, 90, 18, 'rgba(255,255,255,.1)');
-    box(c, x + 1, 378, 249, 88, 17, room(song));
-    box(c, x + 1, 378, 249, 88, 17, 'rgba(255,255,255,.045)');
-    for (const row of [1, 2, 3]) box(c, x + 1, 388 + row * 22, 249, 1, 0, 'rgba(255,255,255,.1)');
-    const lines = offset ? [`By ${ARTIST}. Tap the`, 'tape to play it.'] : [`By ${ARTIST}, from`, `${item.album}.`];
-    lines.forEach((line, i) => text(c, line, x + 16, 404 + i * 22, mono(14), ink));
-    text(c, offset ? 'UP NEXT' : 'NOW IN THE DECK', x + 9, 490, mono(13), 'rgba(241,230,184,.85)');
-  });
+  c.save();
+  c.translate(75, 195);
+  c.scale(TAPE, TAPE);
+  drawCassette(c, song.title, song.tint);
+  c.restore();
+  box(c, 75, 377, 251, 90, 18, 'rgba(255,255,255,.1)');
+  box(c, 76, 378, 249, 88, 17, room(song));
+  box(c, 76, 378, 249, 88, 17, 'rgba(255,255,255,.045)');
+  for (const row of [1, 2, 3]) box(c, 76, 388 + row * 22, 249, 1, 0, 'rgba(255,255,255,.1)');
+  [`By ${ARTIST}, from`, `${song.album}.`].forEach((line, i) => text(c, line, 91, 404 + i * 22, mono(14), ink));
+  text(c, 'NOW IN THE DECK', 84, 490, mono(13), 'rgba(241,230,184,.85)');
 
   c.save();
   c.shadowColor = 'rgba(0,0,0,.35)';

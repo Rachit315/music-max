@@ -25,7 +25,7 @@ npm run release
 
 ## For each update
 
-Raise `version` and `android.versionCode` in `app.json`, then build again.
+Raise `version` and `android.versionCode` in `app.json`, and the version shown in `site/index.html`, then build again.
 
 ## Check on a phone before each release
 

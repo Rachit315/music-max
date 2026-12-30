@@ -9,7 +9,6 @@ uniform vec3 uLows[6];
 uniform vec3 uHighs[6];
 uniform vec2 uKinds[6];
 uniform int uMain;
-uniform int uTray[5];
 
 void main() {
   vec2 p = vUv * vec2(402.0, 874.0);
@@ -19,11 +18,10 @@ void main() {
   float ang = uAngle;
   int kind = uMain;
   if (p.y > 560.0) {
-    float i = clamp(floor((p.x - 32.0) / DISC_STEP), 0.0, 4.0);
-    centre = vec2(DISC_FIRST + i * DISC_STEP, DISC_ROW);
+    // The tray holds the disc that is playing.
+    centre = vec2(DISC_FIRST, DISC_ROW);
     r = DISC_SMALL;
-    ang = 0.3 + i;
-    kind = uTray[int(i)];
+    ang = 0.3;
   } else {
     // A new disc drops onto the spindle.
     r *= mix(0.62, 1.0, uDrop);

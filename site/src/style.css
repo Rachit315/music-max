@@ -184,6 +184,9 @@ main, .footer { position: relative; }
 .setup li::before { content: counter(step); font-size: clamp(21px, 1.75vw, 27px); line-height: 1.2; }
 .setup li > div > p { max-width: 29em; }
 .setup .button { margin-top: 20px; }
+.setup .taps { margin-top: 14px; display: grid; gap: 12px; counter-reset: tap; }
+.setup .taps li { grid-template-columns: 26px 1fr; gap: 12px; max-width: 30em; padding: 0; border: 0; color: var(--ink-soft); text-wrap: pretty; counter-increment: tap; }
+.setup .taps li::before { content: counter(tap, lower-alpha); width: 26px; height: 26px; border-radius: 50%; background: rgb(43 38 34 / 0.1); color: var(--ink); font-size: 15px; line-height: 25px; text-align: center; }
 details { margin-top: 10px; }
 summary { width: fit-content; padding: 8px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 

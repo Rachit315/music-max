@@ -138,7 +138,7 @@ export async function createScreens(scale) {
     uBeat: { value: 0 },
   });
 
-  const constants = `#define DISC_X ${DISC.x}.0\n#define DISC_Y ${DISC.y}\n#define DISC_R ${DISC.r}\n#define DISC_SMALL ${DISC.small}\n#define DISC_ROW ${DISC.row}\n#define DISC_FIRST ${DISC.first}\n#define DISC_STEP ${DISC.step}.0\n`;
+  const constants = `#define DISC_X ${DISC.x}.0\n#define DISC_Y ${DISC.y}\n#define DISC_R ${DISC.r}\n#define DISC_SMALL ${DISC.small}\n#define DISC_ROW ${DISC.row}\n#define DISC_FIRST ${DISC.first}\n`;
   const lows = vec3s(finishes.map((item) => rgb(item.low)));
   const highs = vec3s(finishes.map((item) => rgb(item.high)));
   const kinds = finishes.map((item) => new THREE.Vector2(item.foil, item.gloss));
@@ -152,7 +152,6 @@ export async function createScreens(scale) {
     uHighs: { value: highs },
     uKinds: { value: kinds },
     uMain: { value: 0 },
-    uTray: { value: [0, 1, 2, 3, 4] },
   });
 
   const tape = material(`${finish}\n${tapeFrag}`, {
@@ -168,7 +167,6 @@ export async function createScreens(scale) {
   const finishOf = (index) => songs[index % songs.length].finish;
   const applyFinish = () => {
     disc.uniforms.uMain.value = state.finish ?? finishOf(state.song);
-    disc.uniforms.uTray.value = [0, 1, 2, 3, 4].map((i) => (i === 0 ? disc.uniforms.uMain.value : finishOf(state.song + i)));
   };
   const pairs = [albumText, discText, tapeText];
   for (const pair of pairs) pair.refresh(0, true);
