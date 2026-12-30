@@ -132,7 +132,7 @@ function reveal() {
   for (const group of $$('.copy')) {
     gsap.from([...group.children].slice(1), { y: 22, autoAlpha: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07, delay: 0.1, scrollTrigger: { trigger: group, start: 'top 80%', once: true } });
   }
-  for (const item of $$('.paper li')) {
+  for (const item of $$('.controls li, .setup-text > ol > li')) {
     gsap.from(item, { y: 22, autoAlpha: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: item, start: 'top 90%', once: true } });
   }
 }
